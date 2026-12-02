@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Isi Laporan Salesman</title>
+<title>NEXUS Report — Dashboard Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b1020;--panel:rgba(255,255,255,.06);--border:rgba(255,255,255,.12);--text:#eef2ff;--muted:#9aa4bf;--blue:#4f8cff}
@@ -38,7 +38,6 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;background
 select option{color:#111}
 input[readonly]{opacity:.75}
 input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(79,140,255,.18)}
-textarea{min-height:90px;resize:vertical}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
 th,td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08);white-space:nowrap}
 td input,td select{padding:8px 10px;font-size:13px;min-width:110px}
@@ -61,6 +60,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
 .modal{width:100%;max-width:440px;background:rgba(17,23,42,.97);border:1px solid var(--border);border-radius:22px;padding:26px}
 .modal h3{font-size:18px;margin-bottom:6px}
 .modal p{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.modal label{margin-top:4px}
 .pw{position:relative;margin-bottom:10px}
 .pw input{padding-right:48px}
 .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:18px}
@@ -75,94 +75,146 @@ tr:hover td{background:rgba(255,255,255,.03)}
 .rcard::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:var(--accent);filter:blur(45px);opacity:.35}
 .rcard .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.1);margin-bottom:12px}
 .rcard h4{font-size:17px;margin-bottom:6px}
-.rcard p{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px}
 .rcard .row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
 .rcard .row strong{color:#fff}
 .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0 14px}
 .bar span{display:block;height:100%;background:var(--accent);width:0;transition:width 1s}
 @media(max-width:900px){.sidebar{display:none}.main{padding:18px 16px 60px}}
-
-.main{max-width:980px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:10px;flex-wrap:wrap}
-.top h2{font-size:22px;font-weight:800}
-.top p{font-size:12px;color:var(--muted)}
-.wa-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 </style>
 </head>
 <body>
-<div class="main" id="mainApp">
- <div class="top">
-  <div><h2>📋 Isi Laporan Salesman</h2><p id="periodInfo">Pilih laporan yang akan diisi.</p></div>
-  <button class="btn ghost" onclick="logout()">Keluar</button>
+<div class="app hidden" id="appShell">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">N</div><div><h1>NEXUS Report</h1><span>Dashboard Admin</span></div></div>
+ <nav class="nav" id="nav">
+  <button class="active" data-p="dashboard" onclick="showPage('dashboard')">🏠 Dashboard Utama</button>
+  <button data-p="distribusi" onclick="showPage('distribusi')">🚚 Distribusi: Status & WA</button>
+  <button data-p="riwayat" onclick="showPage('riwayat')">📜 Riwayat Laporan</button>
+  <button data-p="master" onclick="showPage('master')">👥 Salesman & Produk</button>
+  <button data-p="target" onclick="showPage('target')">🎯 Target Distribusi</button>
+  <button data-p="pengaturan" onclick="showPage('pengaturan')">⚙️ Pengaturan</button>
+ </nav>
+ <button class="btn ghost" style="margin-top:auto" onclick="logout()">Keluar</button>
+</aside>
+<main class="main">
+ <div class="topbar">
+  <div><h2 id="pageTitle">Dashboard Utama</h2><p>Pantau 3 laporan: Produktivitas, Collection, dan Distribusi.</p></div>
+  <div class="actions"><button class="btn ghost" onclick="reloadAll()">🔄 Muat Ulang Data</button></div>
  </div>
- <div id="viewMenu"><div class="rcards" id="menuCards"></div></div>
- <div id="viewForm" class="hidden">
-  <button class="btn ghost" onclick="backMenu()" style="margin-bottom:14px">← Kembali ke Pilihan Laporan</button>
-  <div class="card" id="formDistribusi">
-   <h3>🚚 Form Laporan Distribusi</h3>
-   <p class="sub">Isi bagian “Hi”. Target dan MTD terhitung otomatis. Jika laporan tanggal, salesman, dan produk yang sama sudah ada, data akan diperbarui.</p>
-   <div class="grid">
-    <div><label>Tanggal Laporan</label><input type="date" id="dTanggal" onchange="dPreview()"></div>
-    <div><label>Kode Salesman</label><select id="dKode" onchange="dFillNama();dPreview()"></select></div>
-    <div><label>Nama Salesman</label><input id="dNama" readonly></div>
-    <div><label>Nama Produk</label><select id="dProduk" onchange="dPreview()"></select></div>
-    <div><label>Target in CRT / in PCS</label><input id="dTCrt" readonly></div>
-    <div><label>Hi : in CRT / in PCS</label><input type="number" inputmode="decimal" id="dHCrt" oninput="dCalc()" placeholder="0"></div>
-    <div><label>MTD in CRT / in PCS</label><input id="dMCrt" readonly></div>
-    <div><label>Target in Rupiah</label><input id="dTRp" readonly></div>
-    <div><label>Hi : in Rp</label><input type="number" inputmode="decimal" id="dHRp" oninput="dCalc()" placeholder="0"></div>
-    <div><label>MTD in Rupiah</label><input id="dMRp" readonly></div>
-    <div><label>Target in Toko</label><input id="dTToko" readonly></div>
-    <div><label>Hi : in Toko</label><input type="number" inputmode="decimal" id="dHToko" oninput="dCalc()" placeholder="0"></div>
-    <div><label>MTD in Toko</label><input id="dMToko" readonly></div>
+ <section class="page active" id="page-dashboard">
+  <div class="kpi">
+   <div class="kpi-card"><span>Periode Distribusi</span><strong id="kPeriode">-</strong></div>
+   <div class="kpi-card"><span>Total Salesman</span><strong id="kSales">0</strong></div>
+   <div class="kpi-card"><span>Total Produk</span><strong id="kProduk">0</strong></div>
+   <div class="kpi-card"><span>Laporan Hari Ini</span><strong id="kHariIni">0</strong></div>
+  </div>
+  <div class="rcards" id="rcards"></div>
+  <div class="card"><h3>📜 Laporan Terbaru</h3><p class="sub">10 laporan terakhir dari semua jenis laporan. Buka menu Riwayat Laporan untuk filter tanggal.</p><div style="overflow:auto"><table id="recentTable"></table></div></div>
+ </section>
+ <section class="page" id="page-distribusi">
+  <div class="card">
+   <h3>Status Laporan Salesman</h3>
+   <p class="sub">Lihat salesman yang sudah dan belum melapor pada tanggal terpilih.</p>
+   <div class="grid"><div><label>Tanggal</label><input type="date" id="stDate" onchange="renderStatus()"></div></div>
+   <div class="actions" style="margin-top:12px"><button class="chip" onclick="setStDate(0)">Hari ini</button><button class="chip" onclick="setStDate(1)">Kemarin</button><button class="chip" onclick="setStDate(2)">2 hari lalu</button></div>
+   <div style="overflow:auto"><table id="stTable"></table></div>
+  </div>
+  <div class="card">
+   <h3>Generate WhatsApp Seluruh Salesman</h3>
+   <p class="sub">Rekap laporan distribusi semua salesman pada tanggal terpilih.</p>
+   <div class="actions">
+    <button class="btn green" onclick="genAllWA()">📲 Generate WA</button>
+    <button class="btn ghost" onclick="copyText($('allWA').innerText).then(()=>toast('Rekap disalin'))">📋 Copy</button>
+    <button class="btn ghost" onclick="sendWA($('allWA').innerText)">Kirim ke WhatsApp</button>
+    <button class="btn ghost" onclick="exportExcel('distribusi',DATA.distribusi.filter(r=>r.tanggal===$('stDate').value),$('stDate').value)">📊 Export Excel (tanggal ini)</button>
    </div>
-   <div class="actions" style="margin-top:18px"><button class="btn green" id="dSave" onclick="dSave()">💾 Simpan Laporan</button></div>
-   <p class="note" id="dInfo"></p>
+   <div class="wa-preview" id="allWA" style="margin-top:14px">Pilih tanggal lalu klik Generate WA.</div>
   </div>
-  <div class="card hidden" id="formGeneric">
-   <h3 id="gTitle"></h3>
-   <p class="sub">Lengkapi data laporan lalu simpan.</p>
-   <div class="grid" id="gFields"></div>
-   <div class="actions" style="margin-top:18px"><button class="btn green" id="gSave" onclick="gSave()">💾 Simpan Laporan</button></div>
-  </div>
-  <div class="card hidden" id="waCard">
-   <h3>📲 Hasil Laporan untuk WhatsApp</h3>
-   <p class="sub">Laporan sudah tersimpan. Salin atau kirim hasil di bawah ini ke grup/atasan.</p>
-   <div class="wa-preview" id="waText"></div>
-   <div class="wa-actions">
-    <button class="btn green" onclick="sendWA($('waText').innerText)">Kirim ke WhatsApp</button>
-    <button class="btn ghost" onclick="copyText($('waText').innerText).then(()=>toast('Hasil laporan disalin'))">📋 Copy</button>
-   </div>
-  </div>
- </div>
- <div id="viewHist" class="hidden">
-  <button class="btn ghost" onclick="backMenu()" style="margin-bottom:14px">← Kembali ke Pilihan Laporan</button>
+ </section>
+ <section class="page" id="page-riwayat">
   <div class="card">
    <h3>📜 Riwayat Laporan</h3>
-   <p class="sub">Lihat laporan tanggal-tanggal sebelumnya. Ketuk 📋 untuk menyalin atau 📲 untuk mengirim ulang ke WhatsApp.</p>
+   <p class="sub">Lihat laporan tanggal-tanggal sebelumnya untuk semua jenis laporan. Filter rentang tanggal dan salesman, lalu salin WA atau ekspor ke Excel.</p>
    <div class="grid">
-    <div><label>Jenis Laporan</label><select id="hRep"></select></div>
-    <div><label>Kode Salesman</label><select id="hKode"></select></div>
-    <div><label>Dari Tanggal</label><input type="date" id="hFrom"></div>
-    <div><label>Sampai Tanggal</label><input type="date" id="hTo"></div>
+    <div><label>Jenis Laporan</label><select id="rwRep" onchange="renderRiwayat()"></select></div>
+    <div><label>Dari Tanggal</label><input type="date" id="rwFrom" onchange="renderRiwayat()"></div>
+    <div><label>Sampai Tanggal</label><input type="date" id="rwTo" onchange="renderRiwayat()"></div>
+    <div><label>Salesman</label><select id="rwKode" onchange="renderRiwayat()"></select></div>
    </div>
-   <div class="actions" style="margin-top:12px">
-    <button class="chip" onclick="hRange(0)">Hari ini</button>
-    <button class="chip" onclick="hRange(7)">7 hari</button>
-    <button class="chip" onclick="hRange(30)">30 hari</button>
-    <button class="chip" onclick="hRange(-1)">Periode distribusi</button>
-    <button class="btn" id="hBtn" onclick="hLoad()">🔍 Tampilkan</button>
-   </div>
-   <p class="note" id="hInfo"></p>
-   <div style="overflow:auto"><table id="hTable"></table></div>
+   <div class="actions" style="margin-top:12px"><button class="chip" onclick="rwRange(0)">Hari ini</button><button class="chip" onclick="rwRange(7)">7 hari</button><button class="chip" onclick="rwRange(30)">30 hari</button><button class="chip" onclick="rwRange(-1)">Periode distribusi</button><button class="chip" onclick="rwRange(-2)">Semua</button></div>
+   <div class="actions" style="margin-top:12px"><button class="btn green" onclick="exportRiwayat()">📊 Export Excel (hasil filter)</button></div>
+   <p class="note" id="rwInfo"></p>
+   <div style="overflow:auto"><table id="rwTable"></table></div>
   </div>
- </div>
+ </section>
+ <section class="page" id="page-master">
+  <div class="card">
+   <h3>Master Salesman</h3>
+   <p class="sub">Tambah, ubah, atau hapus kode dan nama salesman. Klik Simpan untuk menyimpan ke Google Spreadsheet.</p>
+   <div style="overflow:auto"><table id="smTable"></table></div>
+   <div class="actions" style="margin-top:14px"><button class="btn ghost" onclick="addSales()">＋ Tambah Salesman</button><button class="btn green" onclick="saveMaster(this)">💾 Simpan</button></div>
+  </div>
+  <div class="card">
+   <h3>Master Produk</h3>
+   <p class="sub">Daftar produk sasaran jual yang muncul di dropdown laporan distribusi.</p>
+   <div style="overflow:auto"><table id="pdTable"></table></div>
+   <div class="actions" style="margin-top:14px"><button class="btn ghost" onclick="addProd()">＋ Tambah Produk</button><button class="btn green" onclick="saveMaster(this)">💾 Simpan</button></div>
+  </div>
+ </section>
+ <section class="page" id="page-target">
+  <div class="card">
+   <h3>Periode Target Distribusi</h3>
+   <p class="sub">Laporan hanya bisa diisi pada rentang tanggal ini. MTD dihitung dari tanggal mulai.</p>
+   <div class="grid"><div><label>Tanggal Mulai</label><input type="date" id="sStart"></div><div><label>Tanggal Berakhir</label><input type="date" id="sEnd"></div></div>
+  </div>
+  <div class="card">
+   <h3>Target per Salesman & Produk</h3>
+   <p class="sub">Isi target CRT/PCS, Rupiah, dan Toko. Gunakan “Buat Semua Kombinasi” agar tidak perlu menambah satu per satu.</p>
+   <div style="overflow:auto"><table id="tgTable"></table></div>
+   <div class="actions" style="margin-top:14px"><button class="btn ghost" onclick="addTarget()">＋ Tambah Baris</button><button class="btn ghost" onclick="genTargets()">⚡ Buat Semua Kombinasi</button><button class="btn green" onclick="saveMaster(this)">💾 Simpan Periode & Target</button></div>
+  </div>
+ </section>
+ <section class="page" id="page-pengaturan">
+  <div class="card">
+   <h3>🔗 Link untuk Salesman</h3>
+   <p class="sub">Kirim satu link ini ke semua salesman. Mereka memilih sendiri laporan yang diisi dan tidak melihat dashboard admin.</p>
+   <div class="grid"><div style="grid-column:1/-1"><label>Link Salesman</label><input id="linkSales"></div></div>
+   <div class="actions" style="margin-top:12px">
+    <button class="btn ghost" onclick="copyText($('linkSales').value).then(()=>toast('Link disalin'))">📋 Copy Link</button>
+    <button class="btn ghost" onclick="sendWA('Silakan isi laporan melalui link berikut:\n'+$('linkSales').value+'\n\nPassword salesman diberikan terpisah oleh admin.')">Bagikan via WhatsApp</button>
+    <button class="btn ghost" onclick="window.open($('linkSales').value,'_blank')">Buka Halaman</button>
+   </div>
+  </div>
+  <div class="card">
+   <h3>URL Apps Script (Spreadsheet)</h3>
+   <p class="sub">URL ini dipakai index.html. File salesman.html perlu URL yang sama pada konstanta API_URL. Jangan dibagikan ke salesman.</p>
+   <div class="grid"><div style="grid-column:1/-1"><label>URL Web App</label><input id="apiShow" readonly></div></div>
+   <div class="actions" style="margin-top:12px"><button class="btn ghost" onclick="copyText($('apiShow').value).then(()=>toast('URL disalin'))">📋 Copy URL</button><button class="btn red" onclick="clearUrl()">Ganti URL di Perangkat Ini</button></div>
+  </div>
+  <div class="card">
+   <h3>🔐 Password</h3>
+   <p class="sub">Password disimpan di sheet PASSWORDS pada Google Spreadsheet dan berlaku untuk semua pengguna. Kosongkan kolom yang tidak ingin diubah.</p>
+   <div class="grid">
+    <div><label>Password Admin Saat Ini (wajib)</label><div class="pw"><input type="password" id="pwCur"><button type="button" class="eye" onclick="togglePw('pwCur',this)">👁️</button></div></div>
+    <div><label>Password Salesman Baru</label><div class="pw"><input type="password" id="pwSales"><button type="button" class="eye" onclick="togglePw('pwSales',this)">👁️</button></div></div>
+    <div><label>Password Admin Baru</label><div class="pw"><input type="password" id="pwAdmin"><button type="button" class="eye" onclick="togglePw('pwAdmin',this)">👁️</button></div></div>
+   </div>
+   <div class="actions" style="margin-top:12px"><button class="btn green" onclick="savePw()">💾 Simpan Password</button><button class="btn red" onclick="resetPw()">↺ Kembalikan ke Bawaan</button></div>
+   <p class="note">Bawaan: salesman <b>dist123</b>, admin <b>admin123</b>. Segera ganti setelah pertama kali masuk.</p>
+  </div>
+ </section>
+</main>
 </div>
 <div class="overlay active" id="loginOverlay">
  <div class="modal">
-  <h3>🔐 Masuk Salesman</h3>
-  <p>Masukkan password salesman yang diberikan admin.</p>
-  <div class="pw"><input type="password" id="pwInput" placeholder="Password salesman"><button type="button" class="eye" onclick="togglePw('pwInput',this)">👁️</button></div>
+  <h3>🔐 Masuk Admin</h3>
+  <p>Masukkan password admin untuk membuka dashboard utama.</p>
+  <div id="urlBox">
+   <label>URL Web App Apps Script</label>
+   <input id="urlInput" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:10px">
+  </div>
+  <label>Password Admin</label>
+  <div class="pw"><input type="password" id="pwInput" placeholder="Password admin"><button type="button" class="eye" onclick="togglePw('pwInput',this)">👁️</button></div>
   <div class="err" id="pwErr"></div>
   <button class="btn" style="width:100%" id="loginBtn" onclick="login()">Masuk</button>
  </div>
@@ -170,7 +222,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
 <div class="loader" id="loader">Memproses…</div>
 <div class="toast" id="toast"></div>
 <script>
-const API_URL="https://script.google.com/macros/s/AKfycbznPU554VFluBD-sIPuUyGUS1VIFxJkaleWJz_k49SQ0ssIEIafJEiB7LKlHyU2nM-Y/exec";
+const API_URL="GANTI_DENGAN_URL_WEB_APP_APPS_SCRIPT";
 
 function $(id){return document.getElementById(id)}
 function rp(n){return "Rp "+Number(n||0).toLocaleString("id-ID")}
@@ -219,107 +271,180 @@ function showHist(el,name,rows){
  HIST.rows.forEach((r,i)=>{h+="<tr>"+c.keys.map(k=>{let v=r[k];if(c.money.indexOf(k)>=0)v=rp(v);else if(typeof v==="number")v=num(v);return "<td>"+esc(v)+"</td>"}).join("")+`<td><button class="icon-btn" onclick="copyHist(${i})">📋</button> <button class="icon-btn" onclick="sendHist(${i})">📲</button></td></tr>`});
  if(!HIST.rows.length)h+=`<tr><td colspan="${c.keys.length+1}" style="color:#9aa4bf">Tidak ada laporan pada rentang ini.</td></tr>`;
  el.innerHTML=h}
-function makeApi(url,getAuth){
+function makeApi(getUrl,getAuth){
 return async function(payload){
-if(!url||url.indexOf("GANTI")===0)throw new Error("URL Apps Script belum diisi di file (konstanta API_URL).");
+let url=getUrl();
+if(!url||url.indexOf("script.google.com")<0)throw new Error("URL Apps Script belum diisi atau tidak valid.");
 let body=Object.assign({},payload,getAuth());
 let res=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
 let j=await res.json();
 if(j.status!=="success")throw new Error(j.message||"Permintaan gagal.");
 return j}}
 
-let PW=sessionStorage.getItem("sls_pw")||"";
-const api=makeApi(API_URL,()=>({role:"salesman",password:PW}));
-let DB={settings:{},salesmen:[],products:[]};
-let current="";let pv={prev:{crtPcs:0,rp:0,toko:0},target:{crtPcs:0,rp:0,toko:0}};
+function getApiUrl(){return API_URL.indexOf("GANTI")===0?(localStorage.getItem("api_url")||""):API_URL}
+let PW=sessionStorage.getItem("adm_pw")||"";
+const api=makeApi(getApiUrl,()=>({role:"admin",password:PW}));
+let DB={settings:{},salesmen:[],products:[],targets:[]};
+let DATA={distribusi:[],produktivitas:[],collection:[]};
+$("urlBox").classList.toggle("hidden",API_URL.indexOf("GANTI")!==0||!!localStorage.getItem("api_url"));
 async function login(){
+ if(!$("urlBox").classList.contains("hidden")){let u=$("urlInput").value.trim();if(u)localStorage.setItem("api_url",u)}
  let v=$("pwInput").value;if(!v){showErr("Masukkan password.");return}
  PW=v;$("loginBtn").disabled=true;
- try{let j=await api({action:"bootstrap"});DB=j.data;sessionStorage.setItem("sls_pw",PW);$("loginOverlay").classList.remove("active");init()}
- catch(e){PW="";showErr(e.message)}
+ try{await api({action:"login"});sessionStorage.setItem("adm_pw",PW);$("loginOverlay").classList.remove("active");await start()}
+ catch(e){PW="";showErr(e.message);if(API_URL.indexOf("GANTI")===0)$("urlBox").classList.remove("hidden")}
  $("loginBtn").disabled=false}
 function showErr(m){let e=$("pwErr");e.innerText=m;e.style.display="block"}
-function logout(){sessionStorage.removeItem("sls_pw");location.reload()}
+function logout(){sessionStorage.removeItem("adm_pw");location.reload()}
+function clearUrl(){if(API_URL.indexOf("GANTI")!==0){toast("URL diatur di file (API_URL).",true);return}if(confirm("Hapus URL tersimpan di perangkat ini dan keluar?")){localStorage.removeItem("api_url");logout()}}
 $("pwInput").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
-if(PW){(async()=>{try{let j=await api({action:"bootstrap"});DB=j.data;$("loginOverlay").classList.remove("active");init()}catch(e){PW="";sessionStorage.removeItem("sls_pw")}})()}
-function kodeOptions(){return "<option value=''>-- Pilih Kode --</option>"+DB.salesmen.map(x=>`<option value="${esc(x.kode)}">${esc(x.kode)} — ${esc(x.nama)}</option>`).join("")}
-function init(){
+if(PW&&getApiUrl()){(async()=>{try{await api({action:"login"});$("loginOverlay").classList.remove("active");await start()}catch(e){PW="";sessionStorage.removeItem("adm_pw")}})()}
+async function start(){
+ $("appShell").classList.remove("hidden");
+ $("stDate").value=todayStr();
+ $("rwRep").innerHTML=Object.keys(REP).map(k=>`<option value="${k}">${REP[k].label}</option>`).join("");
+ $("rwFrom").value=daysAgo(7);$("rwTo").value=todayStr();
+ let base=location.href.split("?")[0].split("#")[0];
+ base=/index\.html$/i.test(base)?base.replace(/index\.html$/i,"salesman.html"):(base.endsWith("/")?base+"salesman.html":base+"/salesman.html");
+ $("linkSales").value=base;$("apiShow").value=getApiUrl();
+ await reloadAll()}
+async function reloadAll(){
+ loading(true);
+ try{
+  let b=await api({action:"bootstrap"});DB=b.data;
+  for(let k of Object.keys(DATA)){let r=await api({action:"getReports",report:k});DATA[k]=r.data}
+  renderAll();
+ }catch(e){toast(e.message,true)}
+ loading(false)}
+function showPage(p){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$("page-"+p).classList.add("active");
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.p===p));
+ let t={dashboard:"Dashboard Utama",distribusi:"Distribusi: Status & WA",riwayat:"Riwayat Laporan",master:"Salesman & Produk",target:"Target Distribusi",pengaturan:"Pengaturan"};
+ $("pageTitle").innerText=t[p];window.scrollTo(0,0)}
+function renderAll(){renderDash();renderStatus();renderRiwayatFilters();renderRiwayat();renderMaster();renderTargets();renderSettingsInputs()}
+function renderDash(){
  let s=DB.settings||{};
- $("periodInfo").innerText=(s.DIST_START&&s.DIST_END)?"Periode distribusi: "+s.DIST_START+" s/d "+s.DIST_END:"Periode distribusi belum diatur admin.";
+ $("kPeriode").innerText=(s.DIST_START&&s.DIST_END)?s.DIST_START+" → "+s.DIST_END:"Belum diatur";
+ $("kPeriode").style.fontSize="14px";
+ $("kSales").innerText=DB.salesmen.length;$("kProduk").innerText=DB.products.length;
+ let td=todayStr();let n=0;Object.keys(DATA).forEach(k=>n+=DATA[k].filter(r=>r.tanggal===td).length);$("kHariIni").innerText=n;
  let h="";
- Object.keys(REP).forEach(k=>{let c=REP[k];
-  h+=`<div class="rcard" style="--accent:${c.accent}" onclick="openForm('${k}')"><div class="ic">${c.icon}</div><h4>${c.label}</h4><p>Ketuk untuk mengisi ${c.label.toLowerCase()}.</p><span class="btn">Isi Laporan →</span></div>`});
- h+=`<div class="rcard" style="--accent:#8b5cf6" onclick="openHist()"><div class="ic">📜</div><h4>Riwayat Laporan</h4><p>Lihat dan kirim ulang laporan tanggal-tanggal sebelumnya.</p><span class="btn ghost">Lihat Riwayat →</span></div>`;
- $("menuCards").innerHTML=h;
- $("dKode").innerHTML=kodeOptions();
- $("dProduk").innerHTML="<option value=''>-- Pilih Produk --</option>"+DB.products.map(x=>`<option value="${esc(x.nama)}">${esc(x.nama)}</option>`).join("");
- $("dTanggal").value=todayStr();
- $("hRep").innerHTML=Object.keys(REP).map(k=>`<option value="${k}">${REP[k].label}</option>`).join("");
- $("hKode").innerHTML=kodeOptions();
- hRange(7)}
-function showView(v){["viewMenu","viewForm","viewHist"].forEach(x=>$(x).classList.toggle("hidden",x!==v))}
-function openForm(k){
- current=k;showView("viewForm");$("waCard").classList.add("hidden");
- $("formDistribusi").classList.toggle("hidden",k!=="distribusi");
- $("formGeneric").classList.toggle("hidden",k==="distribusi");
- if(k!=="distribusi")buildGeneric(k)}
-function backMenu(){showView("viewMenu")}
-function dFillNama(){let s=DB.salesmen.find(x=>String(x.kode)===$("dKode").value);$("dNama").value=s?s.nama:""}
-async function dPreview(){
- let tanggal=$("dTanggal").value,kode=$("dKode").value,produk=$("dProduk").value;
- pv={prev:{crtPcs:0,rp:0,toko:0},target:{crtPcs:0,rp:0,toko:0}};
- if(!tanggal||!kode||!produk){dCalc();return}
- try{let j=await api({action:"preview",tanggal,kode,produk});pv=j.data;
-  if(pv.existing){$("dHCrt").value=pv.existing.hiCrtPcs;$("dHRp").value=pv.existing.hiRp;$("dHToko").value=pv.existing.hiToko;$("dInfo").innerText="Laporan untuk tanggal ini sudah ada. Menyimpan akan memperbarui data."}
-  else{$("dInfo").innerText=""}
- }catch(e){toast(e.message,true)}
- dCalc()}
-function dCalc(){
- let hc=Number($("dHCrt").value||0),hr=Number($("dHRp").value||0),ht=Number($("dHToko").value||0);
- $("dTCrt").value=num(pv.target.crtPcs);$("dTRp").value=rp(pv.target.rp);$("dTToko").value=num(pv.target.toko);
- $("dMCrt").value=num(pv.prev.crtPcs+hc);$("dMRp").value=rp(pv.prev.rp+hr);$("dMToko").value=num(pv.prev.toko+ht)}
-async function dSave(){
- let d={tanggal:$("dTanggal").value,kode:$("dKode").value,produk:$("dProduk").value,hiCrtPcs:Number($("dHCrt").value||0),hiRp:Number($("dHRp").value||0),hiToko:Number($("dHToko").value||0)};
- if(!d.tanggal||!d.kode||!d.produk){toast("Tanggal, kode salesman, dan produk wajib dipilih.",true);return}
- $("dSave").disabled=true;
- try{let j=await api({action:"saveReport",report:"distribusi",data:d});
-  $("waText").innerText=waDistribusi(j.data);$("waCard").classList.remove("hidden");
-  toast("Laporan tersimpan");$("waCard").scrollIntoView({behavior:"smooth"});
-  $("dHCrt").value="";$("dHRp").value="";$("dHToko").value="";dPreview()}
- catch(e){toast(e.message,true)}
- $("dSave").disabled=false}
-function buildGeneric(k){
- let c=REP[k];$("gTitle").innerText=c.icon+" Form "+c.label;
- let h=`<div><label>Tanggal Laporan</label><input type="date" id="g_tanggal" value="${todayStr()}"></div><div><label>Kode Salesman</label><select id="g_kode" onchange="gNama()">${kodeOptions()}</select></div><div><label>Nama Salesman</label><input id="g_nama" readonly></div>`;
- c.fields.forEach(f=>{
-  let inp;
-  if(f.t==="textarea")inp=`<textarea id="g_${f.k}"></textarea>`;
-  else if(f.t==="select")inp=`<select id="g_${f.k}">${f.o.map(o=>`<option>${o}</option>`).join("")}</select>`;
-  else inp=`<input type="${f.t}" id="g_${f.k}" ${f.t==="number"?'inputmode="decimal"':""}>`;
-  h+=`<div ${f.t==="textarea"?'style="grid-column:1/-1"':""}><label>${f.l}</label>${inp}</div>`});
- $("gFields").innerHTML=h}
-function gNama(){let s=DB.salesmen.find(x=>String(x.kode)===$("g_kode").value);$("g_nama").value=s?s.nama:""}
-async function gSave(){
- let c=REP[current];let d={tanggal:$("g_tanggal").value,kode:$("g_kode").value};
- if(!d.tanggal||!d.kode){toast("Tanggal dan kode salesman wajib diisi.",true);return}
- c.fields.forEach(f=>{let v=$("g_"+f.k).value;d[f.k]=f.t==="number"?Number(v||0):v});
- $("gSave").disabled=true;
- try{let j=await api({action:"saveReport",report:current,data:d});
-  $("waText").innerText=waGeneric(current,j.data);$("waCard").classList.remove("hidden");toast("Laporan tersimpan");$("waCard").scrollIntoView({behavior:"smooth"})}
- catch(e){toast(e.message,true)}
- $("gSave").disabled=false}
-function openHist(){showView("viewHist")}
-function hRange(n){
+ Object.keys(REP).forEach(k=>{let c=REP[k],rows=DATA[k];
+  let l2="",v2="",pct=0;
+  if(k==="distribusi"){
+   let last={};rows.forEach(r=>{let key=r.kode+"|"+r.produk;if(!last[key]||r.tanggal>=last[key].tanggal)last[key]=r});
+   let mt=0,tg=0;Object.values(last).forEach(r=>{mt+=Number(r.mtdRp||0);tg+=Number(r.targetRp||0)});
+   pct=tg?Math.min(100,Math.round(mt/tg*100)):0;l2="Capaian MTD Rp";v2=(tg?Math.round(mt/tg*100):0)+"%"}
+  if(k==="produktivitas"){let t=0,rl=0;rows.forEach(r=>{t+=Number(r.targetPenjualan||0);rl+=Number(r.realisasi||0)});pct=t?Math.min(100,Math.round(rl/t*100)):0;l2="Realisasi vs target";v2=(t?Math.round(rl/t*100):0)+"%"}
+  if(k==="collection"){let t=0,p=0;rows.forEach(r=>{t+=Number(r.targetTagih||0);p+=Number(r.pembayaran||0)});pct=t?Math.min(100,Math.round(p/t*100)):0;l2="Collection vs target";v2=(t?Math.round(p/t*100):0)+"%"}
+  h+=`<div class="rcard" style="--accent:${c.accent}" onclick="openRep('${k}')"><div class="ic">${c.icon}</div><h4>${c.label}</h4>
+  <div class="row"><span>Total laporan masuk</span><strong>${rows.length}</strong></div><div class="row"><span>Laporan hari ini</span><strong>${rows.filter(r=>r.tanggal===td).length}</strong></div><div class="row"><span>${l2}</span><strong>${v2}</strong></div>
+  <div class="bar"><span style="width:${pct}%"></span></div><span class="btn ghost">Buka Riwayat →</span></div>`});
+ $("rcards").innerHTML=h;
+ let all=[];Object.keys(DATA).forEach(k=>DATA[k].forEach(r=>all.push({k:k,r:r})));
+ all.sort((a,b)=>String(b.r.waktu||b.r.tanggal).localeCompare(String(a.r.waktu||a.r.tanggal)));
+ let t="<tr><th>Tanggal</th><th>Jenis</th><th>Kode</th><th>Salesman</th><th>Keterangan</th></tr>";
+ all.slice(0,10).forEach(x=>{let ket=x.k==="distribusi"?x.r.produk:(x.k==="collection"?x.r.pelanggan:"Kunjungan "+num(x.r.kunjungan));t+=`<tr><td>${esc(x.r.tanggal)}</td><td>${REP[x.k].label.replace("Laporan ","")}</td><td>${esc(x.r.kode)}</td><td>${esc(x.r.nama)}</td><td>${esc(ket)}</td></tr>`});
+ if(!all.length)t+='<tr><td colspan="5" style="color:#9aa4bf">Belum ada laporan masuk.</td></tr>';
+ $("recentTable").innerHTML=t}
+function openRep(k){$("rwRep").value=k;rwRange(30);showPage("riwayat")}
+function setStDate(n){$("stDate").value=daysAgo(n);renderStatus()}
+function renderStatus(){
+ let d=$("stDate").value;
+ if(!d){$("stTable").innerHTML="<tr><th>Pilih tanggal</th></tr>";return}
+ let rows=DATA.distribusi.filter(r=>r.tanggal===d);
+ let h="<tr><th>Kode</th><th>Nama Salesman</th><th>Status</th><th>Produk Dilaporkan</th></tr>";
+ let sudah=0;
+ DB.salesmen.forEach(s=>{let n=rows.filter(r=>String(r.kode)===String(s.kode)).length;if(n)sudah++;
+  h+=`<tr><td>${esc(s.kode)}</td><td>${esc(s.nama)}</td><td>${n?'<span class="badge b-green">Sudah Lapor</span>':'<span class="badge b-red">Belum Lapor</span>'}</td><td>${n}</td></tr>`});
+ h+=`<tr><td colspan="4" style="color:#9aa4bf">${hariTanggal(d)} — sudah lapor ${sudah} dari ${DB.salesmen.length} salesman</td></tr>`;
+ $("stTable").innerHTML=h}
+function genAllWA(){
+ let d=$("stDate").value;if(!d){toast("Pilih tanggal dulu.",true);return}
+ let rows=DATA.distribusi.filter(r=>r.tanggal===d);
+ if(!rows.length){$("allWA").innerText="Belum ada laporan pada "+hariTanggal(d)+".";return}
+ let text="*REKAP LAPORAN DISTRIBUSI*\n"+hariTanggal(d)+"\n\n";
+ rows.sort((a,b)=>String(a.kode).localeCompare(String(b.kode)));
+ rows.forEach((r,i)=>{text+=(i+1)+". "+waDistribusi(r)+"\n\n━━━━━━━━━━━━\n\n"});
+ let belum=DB.salesmen.filter(s=>!rows.some(r=>String(r.kode)===String(s.kode)));
+ text+="Sudah lapor: "+(DB.salesmen.length-belum.length)+" salesman\n";
+ text+="Belum lapor: "+(belum.length?belum.map(s=>s.kode+" "+s.nama).join(", "):"-");
+ $("allWA").innerText=text}
+function renderRiwayatFilters(){
+ let v=$("rwKode").value;
+ $("rwKode").innerHTML="<option value=''>Semua salesman</option>"+DB.salesmen.map(s=>`<option value="${esc(s.kode)}">${esc(s.kode)} — ${esc(s.nama)}</option>`).join("");
+ $("rwKode").value=v}
+function rwRange(n){
  let s=DB.settings||{};
- if(n===-1){if(!s.DIST_START||!s.DIST_END){toast("Periode distribusi belum diatur.",true);return}$("hFrom").value=s.DIST_START;$("hTo").value=s.DIST_END}
- else{$("hFrom").value=daysAgo(n);$("hTo").value=todayStr()}}
-async function hLoad(){
- let kode=$("hKode").value;if(!kode){toast("Pilih kode salesman dulu.",true);return}
- $("hBtn").disabled=true;
- try{let j=await api({action:"history",report:$("hRep").value,kode:kode,dari:$("hFrom").value,sampai:$("hTo").value});
-  showHist($("hTable"),$("hRep").value,j.data);$("hInfo").innerText=j.data.length+" laporan ditemukan.";
- }catch(e){toast(e.message,true)}
- $("hBtn").disabled=false}
+ if(n===-2){$("rwFrom").value="";$("rwTo").value=""}
+ else if(n===-1){if(!s.DIST_START||!s.DIST_END){toast("Periode distribusi belum diatur.",true);return}$("rwFrom").value=s.DIST_START;$("rwTo").value=s.DIST_END}
+ else{$("rwFrom").value=daysAgo(n);$("rwTo").value=todayStr()}
+ renderRiwayat()}
+function rwRows(){
+ let k=$("rwRep").value,f=$("rwFrom").value,t=$("rwTo").value,kode=$("rwKode").value;
+ return DATA[k].filter(r=>(!f||r.tanggal>=f)&&(!t||r.tanggal<=t)&&(!kode||String(r.kode)===kode))}
+function renderRiwayat(){
+ let k=$("rwRep").value;if(!k)return;let rows=rwRows();
+ showHist($("rwTable"),k,rows);
+ let tgl=new Set(rows.map(r=>r.tanggal)).size;
+ $("rwInfo").innerText=rows.length+" laporan dari "+tgl+" tanggal ditemukan."+(rows.length>500?" Tabel menampilkan 500 terbaru; gunakan Export Excel untuk semua.":"")}
+function exportRiwayat(){let k=$("rwRep").value;exportExcel(k,rwRows(),"")}
+function renderMaster(){
+ let h="<tr><th>Kode</th><th>Nama Salesman</th><th></th></tr>";
+ DB.salesmen.forEach((s,i)=>{h+=`<tr><td><input value="${esc(s.kode)}" oninput="DB.salesmen[${i}].kode=this.value"></td><td><input value="${esc(s.nama)}" oninput="DB.salesmen[${i}].nama=this.value"></td><td><button class="icon-btn" onclick="delSales(${i})">🗑️</button></td></tr>`});
+ $("smTable").innerHTML=h;
+ let p="<tr><th>Nama Produk</th><th></th></tr>";
+ DB.products.forEach((x,i)=>{p+=`<tr><td><input value="${esc(x.nama)}" oninput="DB.products[${i}].nama=this.value"></td><td><button class="icon-btn" onclick="delProd(${i})">🗑️</button></td></tr>`});
+ $("pdTable").innerHTML=p}
+function addSales(){DB.salesmen.push({kode:"",nama:""});renderMaster()}
+function delSales(i){if(confirm("Hapus salesman ini?")){DB.salesmen.splice(i,1);renderMaster()}}
+function addProd(){DB.products.push({nama:""});renderMaster()}
+function delProd(i){if(confirm("Hapus produk ini?")){DB.products.splice(i,1);renderMaster()}}
+function renderTargets(){
+ let ko=(v)=>"<option value=''>--</option>"+DB.salesmen.map(s=>`<option value="${esc(s.kode)}" ${String(s.kode)===String(v)?"selected":""}>${esc(s.kode)} — ${esc(s.nama)}</option>`).join("");
+ let po=(v)=>"<option value=''>--</option>"+DB.products.map(p=>`<option value="${esc(p.nama)}" ${p.nama===v?"selected":""}>${esc(p.nama)}</option>`).join("");
+ let h="<tr><th>Salesman</th><th>Produk</th><th>Target CRT/PCS</th><th>Target Rp</th><th>Target Toko</th><th></th></tr>";
+ DB.targets.forEach((t,i)=>{h+=`<tr><td><select onchange="DB.targets[${i}].kode=this.value">${ko(t.kode)}</select></td><td><select onchange="DB.targets[${i}].produk=this.value">${po(t.produk)}</select></td>
+ <td><input type="number" value="${t.crtPcs||0}" oninput="DB.targets[${i}].crtPcs=Number(this.value||0)"></td><td><input type="number" value="${t.rp||0}" oninput="DB.targets[${i}].rp=Number(this.value||0)"></td><td><input type="number" value="${t.toko||0}" oninput="DB.targets[${i}].toko=Number(this.value||0)"></td><td><button class="icon-btn" onclick="delTarget(${i})">🗑️</button></td></tr>`});
+ $("tgTable").innerHTML=h}
+function addTarget(){DB.targets.push({kode:"",produk:"",crtPcs:0,rp:0,toko:0});renderTargets()}
+function delTarget(i){DB.targets.splice(i,1);renderTargets()}
+function genTargets(){
+ let n=0;DB.salesmen.forEach(s=>DB.products.forEach(p=>{if(!DB.targets.some(t=>String(t.kode)===String(s.kode)&&t.produk===p.nama)){DB.targets.push({kode:s.kode,produk:p.nama,crtPcs:0,rp:0,toko:0});n++}}));
+ renderTargets();toast(n+" baris target ditambahkan")}
+function renderSettingsInputs(){$("sStart").value=(DB.settings||{}).DIST_START||"";$("sEnd").value=(DB.settings||{}).DIST_END||""}
+async function saveMaster(btn){
+ if(btn)btn.disabled=true;
+ let clean={salesmen:DB.salesmen.filter(s=>String(s.kode).trim()&&String(s.nama).trim()),products:DB.products.filter(p=>String(p.nama).trim()),
+  targets:DB.targets.filter(t=>t.kode&&t.produk),settings:{DIST_START:$("sStart").value,DIST_END:$("sEnd").value}};
+ try{await api(Object.assign({action:"saveMaster"},clean));toast("Tersimpan di Google Spreadsheet");await reloadAll()}
+ catch(e){toast(e.message,true)}
+ if(btn)btn.disabled=false}
+async function savePw(){
+ let cur=$("pwCur").value,s=$("pwSales").value.trim(),a=$("pwAdmin").value.trim();
+ if(!cur){toast("Isi password admin saat ini.",true);return}
+ if(!s&&!a){toast("Isi minimal satu password baru.",true);return}
+ try{await api({action:"savePasswords",currentAdminPassword:cur,salesmanPassword:s,adminPassword:a});
+  if(a){PW=a;sessionStorage.setItem("adm_pw",PW)}
+  ["pwCur","pwSales","pwAdmin"].forEach(i=>$(i).value="");toast("Password disimpan di spreadsheet")}
+ catch(e){toast(e.message,true)}}
+async function resetPw(){
+ let cur=$("pwCur").value;if(!cur){toast("Isi password admin saat ini.",true);return}
+ if(!confirm("Kembalikan password salesman & admin ke bawaan?"))return;
+ try{await api({action:"resetPasswords",currentAdminPassword:cur});PW="admin123";sessionStorage.setItem("adm_pw",PW);$("pwCur").value="";toast("Password dikembalikan ke bawaan")}
+ catch(e){toast(e.message,true)}}
+function exportExcel(k,rows,tanggal){
+ let c=REP[k];rows=rows.slice();
+ if(!rows.length){toast("Tidak ada data untuk diekspor.",true);return}
+ let col=(i)=>{if(k!=="distribusi")return "#4f46e5";if(i<4)return "#4f46e5";if(i<7)return "#0284c7";if(i<10)return "#059669";return "#d97706"};
+ let zebra=["#ffffff","#eef2ff"];
+ let h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Calibri,Arial}th{color:#fff;font-weight:bold;padding:10px;border:1px solid #ffffff;text-align:center}td{padding:7px 9px;border:1px solid #c7d2fe}.t{font-size:18px;font-weight:bold;color:#1e1b4b}</style></head><body><table>';
+ h+=`<tr><td class="t" colspan="${c.keys.length}" style="border:none">${c.label.toUpperCase()}${tanggal?" — "+hariTanggal(tanggal):""}</td></tr><tr><td colspan="${c.keys.length}" style="border:none"></td></tr><tr>`;
+ c.heads.forEach((x,i)=>{h+=`<th style="background:${col(i)}">${x}</th>`});h+="</tr>";
+ rows.sort((a,b)=>a.tanggal<b.tanggal?-1:a.tanggal>b.tanggal?1:String(a.kode).localeCompare(String(b.kode))).forEach((r,ri)=>{h+="<tr>"+c.keys.map(key=>{let v=r[key];let isn=typeof v==="number";return `<td style="background:${zebra[ri%2]};${isn?"text-align:right;mso-number-format:'#,##0';":""}">${esc(v)}</td>`}).join("")+"</tr>"});
+ h+="</table></body></html>";
+ let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+h],{type:"application/vnd.ms-excel"}));
+ a.download=("Laporan_"+k+"_"+(tanggal||todayStr())+".xls");a.click()}
 </script>
 </body>
 </html>
