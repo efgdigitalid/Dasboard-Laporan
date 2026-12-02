@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Isi Laporan Salesman</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1020;--panel:rgba(255,255,255,.06);--border:rgba(255,255,255,.12);--text:#eef2ff;--muted:#9aa4bf;--blue:#4f8cff}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',system-ui,sans-serif}
+body{min-height:100vh;color:var(--text);background:var(--bg);background-image:radial-gradient(900px 500px at 10% -10%,rgba(79,140,255,.25),transparent),radial-gradient(700px 500px at 95% 10%,rgba(139,92,246,.22),transparent),radial-gradient(800px 500px at 50% 110%,rgba(34,197,94,.15),transparent)}
+.hidden{display:none!important}
+.app{display:flex;min-height:100vh}
+.sidebar{width:260px;padding:24px 18px;background:rgba(10,15,30,.72);border-right:1px solid var(--border);backdrop-filter:blur(18px);display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#4f8cff,#8b5cf6);font-weight:800}
+.brand h1{font-size:16px}.brand span{font-size:11px;color:var(--muted)}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav button{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:none;background:transparent;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;text-align:left;transition:.2s}
+.nav button:hover,.nav button.active{background:rgba(255,255,255,.09);color:#fff}
+.main{flex:1;padding:26px 30px 60px;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.topbar h2{font-size:24px;font-weight:800;letter-spacing:-.4px}
+.topbar p{font-size:13px;color:var(--muted);margin-top:3px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{padding:11px 16px;border:none;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#4f8cff,#8b5cf6);color:#fff}
+.btn.green{background:linear-gradient(135deg,#22c55e,#16a34a)}
+.btn.red{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+.btn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--border)}
+.btn:disabled{opacity:.55;cursor:wait}
+.page{display:none}.page.active{display:block}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:22px;margin-bottom:18px;backdrop-filter:blur(16px)}
+.card h3{font-size:17px;margin-bottom:6px}
+.card .sub{font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+label{font-size:11px;font-weight:700;color:#c7d0e4;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid var(--border);color:#fff;font-size:14px;outline:none}
+select option{color:#111}
+input[readonly]{opacity:.75}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(79,140,255,.18)}
+textarea{min-height:90px;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08);white-space:nowrap}
+td input,td select{padding:8px 10px;font-size:13px;min-width:110px}
+th{color:#c7d0e4;font-size:11px;text-transform:uppercase;background:rgba(255,255,255,.05)}
+tr:hover td{background:rgba(255,255,255,.03)}
+.badge{padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;display:inline-block}
+.b-green{background:rgba(34,197,94,.18);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+.b-red{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+.icon-btn{padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;font-size:12px}
+.chip{padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;font-weight:600;cursor:pointer}
+.chip:hover{background:rgba(255,255,255,.12)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.kpi-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px}
+.kpi-card span{display:block;font-size:11px;color:var(--muted);margin-bottom:7px;text-transform:uppercase}
+.kpi-card strong{font-size:20px}
+.wa-preview{white-space:pre-wrap;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:16px;padding:18px;font-size:13px;line-height:1.7;max-height:380px;overflow:auto}
+.note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+.overlay{display:none;position:fixed;inset:0;background:rgba(4,7,18,.85);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:18px;z-index:100}
+.overlay.active{display:flex}
+.modal{width:100%;max-width:440px;background:rgba(17,23,42,.97);border:1px solid var(--border);border-radius:22px;padding:26px}
+.modal h3{font-size:18px;margin-bottom:6px}
+.modal p{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.pw{position:relative;margin-bottom:10px}
+.pw input{padding-right:48px}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:18px}
+.err{color:#fca5a5;font-size:12px;margin-bottom:10px;display:none}
+.toast{position:fixed;bottom:24px;right:24px;background:#16a34a;color:#fff;padding:14px 18px;border-radius:12px;font-size:13px;font-weight:700;display:none;z-index:300;max-width:80vw}
+.toast.bad{background:#dc2626}
+.loader{display:none;position:fixed;inset:0;background:rgba(4,7,18,.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;z-index:250;font-weight:700}
+.loader.active{display:flex}
+.rcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-bottom:18px}
+.rcard{position:relative;overflow:hidden;border-radius:22px;padding:22px;cursor:pointer;background:var(--panel);border:1px solid var(--border);transition:.25s}
+.rcard:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.3)}
+.rcard::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:var(--accent);filter:blur(45px);opacity:.35}
+.rcard .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.1);margin-bottom:12px}
+.rcard h4{font-size:17px;margin-bottom:6px}
+.rcard p{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px}
+.rcard .row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.rcard .row strong{color:#fff}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0 14px}
+.bar span{display:block;height:100%;background:var(--accent);width:0;transition:width 1s}
+@media(max-width:900px){.sidebar{display:none}.main{padding:18px 16px 60px}}
+
+.main{max-width:980px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:10px;flex-wrap:wrap}
+.top h2{font-size:22px;font-weight:800}
+.top p{font-size:12px;color:var(--muted)}
+.wa-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="main" id="mainApp">
+ <div class="top">
+  <div><h2>📋 Isi Laporan Salesman</h2><p id="periodInfo">Pilih laporan yang akan diisi.</p></div>
+  <button class="btn ghost" onclick="logout()">Keluar</button>
+ </div>
+ <div id="viewMenu"><div class="rcards" id="menuCards"></div></div>
+ <div id="viewForm" class="hidden">
+  <button class="btn ghost" onclick="backMenu()" style="margin-bottom:14px">← Kembali ke Pilihan Laporan</button>
+  <div class="card" id="formDistribusi">
+   <h3>🚚 Form Laporan Distribusi</h3>
+   <p class="sub">Isi bagian “Hi”. Target dan MTD terhitung otomatis. Jika laporan tanggal, salesman, dan produk yang sama sudah ada, data akan diperbarui.</p>
+   <div class="grid">
+    <div><label>Tanggal Laporan</label><input type="date" id="dTanggal" onchange="dPreview()"></div>
+    <div><label>Kode Salesman</label><select id="dKode" onchange="dFillNama();dPreview()"></select></div>
+    <div><label>Nama Salesman</label><input id="dNama" readonly></div>
+    <div><label>Nama Produk</label><select id="dProduk" onchange="dPreview()"></select></div>
+    <div><label>Target in CRT / in PCS</label><input id="dTCrt" readonly></div>
+    <div><label>Hi : in CRT / in PCS</label><input type="number" inputmode="decimal" id="dHCrt" oninput="dCalc()" placeholder="0"></div>
+    <div><label>MTD in CRT / in PCS</label><input id="dMCrt" readonly></div>
+    <div><label>Target in Rupiah</label><input id="dTRp" readonly></div>
+    <div><label>Hi : in Rp</label><input type="number" inputmode="decimal" id="dHRp" oninput="dCalc()" placeholder="0"></div>
+    <div><label>MTD in Rupiah</label><input id="dMRp" readonly></div>
+    <div><label>Target in Toko</label><input id="dTToko" readonly></div>
+    <div><label>Hi : in Toko</label><input type="number" inputmode="decimal" id="dHToko" oninput="dCalc()" placeholder="0"></div>
+    <div><label>MTD in Toko</label><input id="dMToko" readonly></div>
+   </div>
+   <div class="actions" style="margin-top:18px"><button class="btn green" id="dSave" onclick="dSave()">💾 Simpan Laporan</button></div>
+   <p class="note" id="dInfo"></p>
+  </div>
+  <div class="card hidden" id="formGeneric">
+   <h3 id="gTitle"></h3>
+   <p class="sub">Lengkapi data laporan lalu simpan.</p>
+   <div class="grid" id="gFields"></div>
+   <div class="actions" style="margin-top:18px"><button class="btn green" id="gSave" onclick="gSave()">💾 Simpan Laporan</button></div>
+  </div>
+  <div class="card hidden" id="waCard">
+   <h3>📲 Hasil Laporan untuk WhatsApp</h3>
+   <p class="sub">Laporan sudah tersimpan. Salin atau kirim hasil di bawah ini ke grup/atasan.</p>
+   <div class="wa-preview" id="waText"></div>
+   <div class="wa-actions">
+    <button class="btn green" onclick="sendWA($('waText').innerText)">Kirim ke WhatsApp</button>
+    <button class="btn ghost" onclick="copyText($('waText').innerText).then(()=>toast('Hasil laporan disalin'))">📋 Copy</button>
+   </div>
+  </div>
+ </div>
+ <div id="viewHist" class="hidden">
+  <button class="btn ghost" onclick="backMenu()" style="margin-bottom:14px">← Kembali ke Pilihan Laporan</button>
+  <div class="card">
+   <h3>📜 Riwayat Laporan</h3>
+   <p class="sub">Lihat laporan tanggal-tanggal sebelumnya. Ketuk 📋 untuk menyalin atau 📲 untuk mengirim ulang ke WhatsApp.</p>
+   <div class="grid">
+    <div><label>Jenis Laporan</label><select id="hRep"></select></div>
+    <div><label>Kode Salesman</label><select id="hKode"></select></div>
+    <div><label>Dari Tanggal</label><input type="date" id="hFrom"></div>
+    <div><label>Sampai Tanggal</label><input type="date" id="hTo"></div>
+   </div>
+   <div class="actions" style="margin-top:12px">
+    <button class="chip" onclick="hRange(0)">Hari ini</button>
+    <button class="chip" onclick="hRange(7)">7 hari</button>
+    <button class="chip" onclick="hRange(30)">30 hari</button>
+    <button class="chip" onclick="hRange(-1)">Periode distribusi</button>
+    <button class="btn" id="hBtn" onclick="hLoad()">🔍 Tampilkan</button>
+   </div>
+   <p class="note" id="hInfo"></p>
+   <div style="overflow:auto"><table id="hTable"></table></div>
+  </div>
+ </div>
+</div>
+<div class="overlay active" id="loginOverlay">
+ <div class="modal">
+  <h3>🔐 Masuk Salesman</h3>
+  <p>Masukkan password salesman yang diberikan admin.</p>
+  <div class="pw"><input type="password" id="pwInput" placeholder="Password salesman"><button type="button" class="eye" onclick="togglePw('pwInput',this)">👁️</button></div>
+  <div class="err" id="pwErr"></div>
+  <button class="btn" style="width:100%" id="loginBtn" onclick="login()">Masuk</button>
+ </div>
+</div>
+<div class="loader" id="loader">Memproses…</div>
+<div class="toast" id="toast"></div>
+<script>
+const API_URL="https://script.google.com/macros/s/AKfycbznPU554VFluBD-sIPuUyGUS1VIFxJkaleWJz_k49SQ0ssIEIafJEiB7LKlHyU2nM-Y/exec";
+
+function $(id){return document.getElementById(id)}
+function rp(n){return "Rp "+Number(n||0).toLocaleString("id-ID")}
+function num(n){return Number(n||0).toLocaleString("id-ID")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function todayStr(){let d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function daysAgo(n){let d=new Date();d.setDate(d.getDate()-n);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function hariTanggal(s){if(!s)return "";let d=new Date(s+"T00:00:00");let h=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"][d.getDay()];let b=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"][d.getMonth()];return h+", "+d.getDate()+" "+b+" "+d.getFullYear()}
+function toast(msg,bad){let t=$("toast");t.className="toast"+(bad?" bad":"");t.innerText=(bad?"⚠ ":"✔ ")+msg;t.style.display="block";clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display="none",3500)}
+function loading(on){$("loader").classList.toggle("active",!!on)}
+function togglePw(id,btn){let i=$(id);if(i.type==="password"){i.type="text";btn.innerText="🙈"}else{i.type="password";btn.innerText="👁️"}}
+function copyText(t){if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(t)}return new Promise(res=>{let a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();res()})}
+function sendWA(t){window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")}
+function waDistribusi(r){
+return "Laporan Distribusi\n\nHari/Tanggal: "+hariTanggal(r.tanggal)+"\nSp : "+r.nama+"\nKode/Saleman : "+r.kode+"\nProduk : "+r.produk+
+"\n\nTarget in crt/in pcs : "+num(r.targetCrtPcs)+"\nHi : "+num(r.hiCrtPcs)+"\nMTD : "+num(r.mtdCrtPcs)+
+"\n\nTarget in Rp : "+rp(r.targetRp)+"\nHi : "+rp(r.hiRp)+"\nMTD : "+rp(r.mtdRp)+
+"\n\nTarget In Toko : "+num(r.targetToko)+"\nHi : "+num(r.hiToko)+"\nMTD : "+num(r.mtdToko)+"\n\nTerimakasih"}
+const REP={
+distribusi:{label:"Laporan Distribusi",icon:"🚚",accent:"#f59e0b",
+ keys:["tanggal","kode","nama","produk","targetCrtPcs","hiCrtPcs","mtdCrtPcs","targetRp","hiRp","mtdRp","targetToko","hiToko","mtdToko"],
+ heads:["Tanggal","Kode","Salesman","Produk","Target CRT/PCS","Hi CRT/PCS","MTD CRT/PCS","Target Rp","Hi Rp","MTD Rp","Target Toko","Hi Toko","MTD Toko"],
+ money:["targetRp","hiRp","mtdRp"]},
+produktivitas:{label:"Laporan Produktivitas",icon:"📈",accent:"#4f8cff",
+ keys:["tanggal","kode","nama","targetPenjualan","realisasi","kunjungan","pelangganBaru","orderBaru","catatan"],
+ heads:["Tanggal","Kode","Salesman","Target Penjualan","Realisasi","Kunjungan","Pelanggan Baru","Order Baru","Catatan"],
+ money:["targetPenjualan","realisasi"],
+ fields:[{k:"targetPenjualan",l:"Target Penjualan (Rp)",t:"number"},{k:"realisasi",l:"Realisasi Penjualan (Rp)",t:"number"},{k:"kunjungan",l:"Jumlah Kunjungan",t:"number"},{k:"pelangganBaru",l:"Pelanggan Baru",t:"number"},{k:"orderBaru",l:"Jumlah Order Baru",t:"number"},{k:"catatan",l:"Catatan Aktivitas / Kendala",t:"textarea"}]},
+collection:{label:"Laporan Collection",icon:"💰",accent:"#22c55e",
+ keys:["tanggal","kode","nama","pelanggan","faktur","nilaiPiutang","targetTagih","pembayaran","jatuhTempo","status","catatan"],
+ heads:["Tanggal","Kode","Collector/Sales","Pelanggan","No Faktur","Nilai Piutang","Target Tagih","Pembayaran","Jatuh Tempo","Status","Catatan"],
+ money:["nilaiPiutang","targetTagih","pembayaran"],
+ fields:[{k:"pelanggan",l:"Nama Pelanggan",t:"text"},{k:"faktur",l:"Nomor Faktur",t:"text"},{k:"nilaiPiutang",l:"Nilai Piutang (Rp)",t:"number"},{k:"targetTagih",l:"Target Penagihan (Rp)",t:"number"},{k:"pembayaran",l:"Pembayaran Diterima (Rp)",t:"number"},{k:"jatuhTempo",l:"Tanggal Jatuh Tempo",t:"date"},{k:"status",l:"Status Pembayaran",t:"select",o:["Belum Dibayar","Sebagian","Lunas","Jatuh Tempo"]},{k:"catatan",l:"Catatan Penagihan",t:"textarea"}]}
+};
+function waGeneric(name,r){
+let c=REP[name];let s=c.label+"\n\nHari/Tanggal: "+hariTanggal(r.tanggal)+"\nSp : "+r.nama+"\nKode/Saleman : "+r.kode+"\n";
+c.fields.forEach(f=>{let v=r[f.k];if(c.money.indexOf(f.k)>=0)v=rp(v);else if(f.t==="number")v=num(v);s+=f.l.replace(/ \(Rp\)/,"")+" : "+(v===""||v==null?"-":v)+"\n"});
+return s+"\nTerimakasih"}
+function waFor(name,r){return name==="distribusi"?waDistribusi(r):waGeneric(name,r)}
+let HIST={name:"",rows:[]};
+function copyHist(i){copyText(waFor(HIST.name,HIST.rows[i])).then(()=>toast("Hasil WA disalin"))}
+function sendHist(i){sendWA(waFor(HIST.name,HIST.rows[i]))}
+function showHist(el,name,rows){
+ let c=REP[name];HIST.name=name;HIST.rows=rows.slice().sort((a,b)=>a.tanggal<b.tanggal?1:a.tanggal>b.tanggal?-1:String(a.kode).localeCompare(String(b.kode))).slice(0,500);
+ let h="<tr>"+c.heads.map(x=>"<th>"+x+"</th>").join("")+"<th>WA</th></tr>";
+ HIST.rows.forEach((r,i)=>{h+="<tr>"+c.keys.map(k=>{let v=r[k];if(c.money.indexOf(k)>=0)v=rp(v);else if(typeof v==="number")v=num(v);return "<td>"+esc(v)+"</td>"}).join("")+`<td><button class="icon-btn" onclick="copyHist(${i})">📋</button> <button class="icon-btn" onclick="sendHist(${i})">📲</button></td></tr>`});
+ if(!HIST.rows.length)h+=`<tr><td colspan="${c.keys.length+1}" style="color:#9aa4bf">Tidak ada laporan pada rentang ini.</td></tr>`;
+ el.innerHTML=h}
+function makeApi(url,getAuth){
+return async function(payload){
+if(!url||url.indexOf("GANTI")===0)throw new Error("URL Apps Script belum diisi di file (konstanta API_URL).");
+let body=Object.assign({},payload,getAuth());
+let res=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
+let j=await res.json();
+if(j.status!=="success")throw new Error(j.message||"Permintaan gagal.");
+return j}}
+
+let PW=sessionStorage.getItem("sls_pw")||"";
+const api=makeApi(API_URL,()=>({role:"salesman",password:PW}));
+let DB={settings:{},salesmen:[],products:[]};
+let current="";let pv={prev:{crtPcs:0,rp:0,toko:0},target:{crtPcs:0,rp:0,toko:0}};
+async function login(){
+ let v=$("pwInput").value;if(!v){showErr("Masukkan password.");return}
+ PW=v;$("loginBtn").disabled=true;
+ try{let j=await api({action:"bootstrap"});DB=j.data;sessionStorage.setItem("sls_pw",PW);$("loginOverlay").classList.remove("active");init()}
+ catch(e){PW="";showErr(e.message)}
+ $("loginBtn").disabled=false}
+function showErr(m){let e=$("pwErr");e.innerText=m;e.style.display="block"}
+function logout(){sessionStorage.removeItem("sls_pw");location.reload()}
+$("pwInput").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+if(PW){(async()=>{try{let j=await api({action:"bootstrap"});DB=j.data;$("loginOverlay").classList.remove("active");init()}catch(e){PW="";sessionStorage.removeItem("sls_pw")}})()}
+function kodeOptions(){return "<option value=''>-- Pilih Kode --</option>"+DB.salesmen.map(x=>`<option value="${esc(x.kode)}">${esc(x.kode)} — ${esc(x.nama)}</option>`).join("")}
+function init(){
+ let s=DB.settings||{};
+ $("periodInfo").innerText=(s.DIST_START&&s.DIST_END)?"Periode distribusi: "+s.DIST_START+" s/d "+s.DIST_END:"Periode distribusi belum diatur admin.";
+ let h="";
+ Object.keys(REP).forEach(k=>{let c=REP[k];
+  h+=`<div class="rcard" style="--accent:${c.accent}" onclick="openForm('${k}')"><div class="ic">${c.icon}</div><h4>${c.label}</h4><p>Ketuk untuk mengisi ${c.label.toLowerCase()}.</p><span class="btn">Isi Laporan →</span></div>`});
+ h+=`<div class="rcard" style="--accent:#8b5cf6" onclick="openHist()"><div class="ic">📜</div><h4>Riwayat Laporan</h4><p>Lihat dan kirim ulang laporan tanggal-tanggal sebelumnya.</p><span class="btn ghost">Lihat Riwayat →</span></div>`;
+ $("menuCards").innerHTML=h;
+ $("dKode").innerHTML=kodeOptions();
+ $("dProduk").innerHTML="<option value=''>-- Pilih Produk --</option>"+DB.products.map(x=>`<option value="${esc(x.nama)}">${esc(x.nama)}</option>`).join("");
+ $("dTanggal").value=todayStr();
+ $("hRep").innerHTML=Object.keys(REP).map(k=>`<option value="${k}">${REP[k].label}</option>`).join("");
+ $("hKode").innerHTML=kodeOptions();
+ hRange(7)}
+function showView(v){["viewMenu","viewForm","viewHist"].forEach(x=>$(x).classList.toggle("hidden",x!==v))}
+function openForm(k){
+ current=k;showView("viewForm");$("waCard").classList.add("hidden");
+ $("formDistribusi").classList.toggle("hidden",k!=="distribusi");
+ $("formGeneric").classList.toggle("hidden",k==="distribusi");
+ if(k!=="distribusi")buildGeneric(k)}
+function backMenu(){showView("viewMenu")}
+function dFillNama(){let s=DB.salesmen.find(x=>String(x.kode)===$("dKode").value);$("dNama").value=s?s.nama:""}
+async function dPreview(){
+ let tanggal=$("dTanggal").value,kode=$("dKode").value,produk=$("dProduk").value;
+ pv={prev:{crtPcs:0,rp:0,toko:0},target:{crtPcs:0,rp:0,toko:0}};
+ if(!tanggal||!kode||!produk){dCalc();return}
+ try{let j=await api({action:"preview",tanggal,kode,produk});pv=j.data;
+  if(pv.existing){$("dHCrt").value=pv.existing.hiCrtPcs;$("dHRp").value=pv.existing.hiRp;$("dHToko").value=pv.existing.hiToko;$("dInfo").innerText="Laporan untuk tanggal ini sudah ada. Menyimpan akan memperbarui data."}
+  else{$("dInfo").innerText=""}
+ }catch(e){toast(e.message,true)}
+ dCalc()}
+function dCalc(){
+ let hc=Number($("dHCrt").value||0),hr=Number($("dHRp").value||0),ht=Number($("dHToko").value||0);
+ $("dTCrt").value=num(pv.target.crtPcs);$("dTRp").value=rp(pv.target.rp);$("dTToko").value=num(pv.target.toko);
+ $("dMCrt").value=num(pv.prev.crtPcs+hc);$("dMRp").value=rp(pv.prev.rp+hr);$("dMToko").value=num(pv.prev.toko+ht)}
+async function dSave(){
+ let d={tanggal:$("dTanggal").value,kode:$("dKode").value,produk:$("dProduk").value,hiCrtPcs:Number($("dHCrt").value||0),hiRp:Number($("dHRp").value||0),hiToko:Number($("dHToko").value||0)};
+ if(!d.tanggal||!d.kode||!d.produk){toast("Tanggal, kode salesman, dan produk wajib dipilih.",true);return}
+ $("dSave").disabled=true;
+ try{let j=await api({action:"saveReport",report:"distribusi",data:d});
+  $("waText").innerText=waDistribusi(j.data);$("waCard").classList.remove("hidden");
+  toast("Laporan tersimpan");$("waCard").scrollIntoView({behavior:"smooth"});
+  $("dHCrt").value="";$("dHRp").value="";$("dHToko").value="";dPreview()}
+ catch(e){toast(e.message,true)}
+ $("dSave").disabled=false}
+function buildGeneric(k){
+ let c=REP[k];$("gTitle").innerText=c.icon+" Form "+c.label;
+ let h=`<div><label>Tanggal Laporan</label><input type="date" id="g_tanggal" value="${todayStr()}"></div><div><label>Kode Salesman</label><select id="g_kode" onchange="gNama()">${kodeOptions()}</select></div><div><label>Nama Salesman</label><input id="g_nama" readonly></div>`;
+ c.fields.forEach(f=>{
+  let inp;
+  if(f.t==="textarea")inp=`<textarea id="g_${f.k}"></textarea>`;
+  else if(f.t==="select")inp=`<select id="g_${f.k}">${f.o.map(o=>`<option>${o}</option>`).join("")}</select>`;
+  else inp=`<input type="${f.t}" id="g_${f.k}" ${f.t==="number"?'inputmode="decimal"':""}>`;
+  h+=`<div ${f.t==="textarea"?'style="grid-column:1/-1"':""}><label>${f.l}</label>${inp}</div>`});
+ $("gFields").innerHTML=h}
+function gNama(){let s=DB.salesmen.find(x=>String(x.kode)===$("g_kode").value);$("g_nama").value=s?s.nama:""}
+async function gSave(){
+ let c=REP[current];let d={tanggal:$("g_tanggal").value,kode:$("g_kode").value};
+ if(!d.tanggal||!d.kode){toast("Tanggal dan kode salesman wajib diisi.",true);return}
+ c.fields.forEach(f=>{let v=$("g_"+f.k).value;d[f.k]=f.t==="number"?Number(v||0):v});
+ $("gSave").disabled=true;
+ try{let j=await api({action:"saveReport",report:current,data:d});
+  $("waText").innerText=waGeneric(current,j.data);$("waCard").classList.remove("hidden");toast("Laporan tersimpan");$("waCard").scrollIntoView({behavior:"smooth"})}
+ catch(e){toast(e.message,true)}
+ $("gSave").disabled=false}
+function openHist(){showView("viewHist")}
+function hRange(n){
+ let s=DB.settings||{};
+ if(n===-1){if(!s.DIST_START||!s.DIST_END){toast("Periode distribusi belum diatur.",true);return}$("hFrom").value=s.DIST_START;$("hTo").value=s.DIST_END}
+ else{$("hFrom").value=daysAgo(n);$("hTo").value=todayStr()}}
+async function hLoad(){
+ let kode=$("hKode").value;if(!kode){toast("Pilih kode salesman dulu.",true);return}
+ $("hBtn").disabled=true;
+ try{let j=await api({action:"history",report:$("hRep").value,kode:kode,dari:$("hFrom").value,sampai:$("hTo").value});
+  showHist($("hTable"),$("hRep").value,j.data);$("hInfo").innerText=j.data.length+" laporan ditemukan.";
+ }catch(e){toast(e.message,true)}
+ $("hBtn").disabled=false}
+</script>
+</body>
+</html>
